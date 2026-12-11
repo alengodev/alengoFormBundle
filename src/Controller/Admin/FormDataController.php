@@ -15,6 +15,7 @@ namespace Alengo\Bundle\AlengoFormBundle\Controller\Admin;
 
 use Alengo\Bundle\AlengoFormBundle\Api\FormData as FormDataApi;
 use Alengo\Bundle\AlengoFormBundle\Entity\FormData;
+use Alengo\Bundle\AlengoFormBundle\Export\CsvCellSanitizer;
 use Alengo\Bundle\AlengoFormBundle\Repository\FormDataRepository;
 use Alengo\Bundle\AlengoFormBundle\Service\SaveFormService;
 use FOS\RestBundle\Context\Context;
@@ -51,7 +52,7 @@ class FormDataController extends AbstractRestController implements SecuredContro
         parent::__construct($viewHandler);
     }
 
-    public function cgetAction(): Response
+    public function cgetAction(Request $request): Response
     {
         $fieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors('form_datas')
             ?? throw new \LogicException('The list "form_datas" (config/lists/form_datas.xml) is not loaded.');
@@ -68,6 +69,13 @@ class FormDataController extends AbstractRestController implements SecuredContro
             }
         }
         unset($row);
+
+        if ('csv' === $request->getRequestFormat()) {
+            $listData = \array_map(
+                static fn (mixed $row): mixed => \is_array($row) ? CsvCellSanitizer::sanitizeRow($row) : $row,
+                $listData,
+            );
+        }
 
         $listRepresentation = new PaginatedRepresentation(
             $listData,

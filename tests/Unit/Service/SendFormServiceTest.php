@@ -98,6 +98,29 @@ final class SendFormServiceTest extends TestCase
     }
 
     /**
+     * Symfony Mime is stricter than the form validators. Its exception must not abort the notification of a submission
+     * that is already stored: the mail goes out with the sender as reply address.
+     */
+    #[DataProvider('addressesMimeRejects')]
+    public function testASubmittedMailThatMimeRejectsFallsBackToTheSender(string $email): void
+    {
+        $sent = $this->send(['email' => $email]);
+
+        self::assertSame('noreply@example.com', $sent->getReplyTo()[0]->getAddress());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function addressesMimeRejects(): iterable
+    {
+        yield 'double dot' => ['a..b@example.com'];
+        yield 'leading dot' => ['.a@example.com'];
+        yield 'no address' => ['not an address'];
+        yield 'empty' => [''];
+    }
+
+    /**
      * @param array<mixed> $data
      */
     private function send(array $data): TemplatedEmail
