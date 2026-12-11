@@ -36,6 +36,9 @@ class FormData
     #[ORM\Column(type: Types::BOOLEAN)]
     private bool $copy = false;
 
+    /**
+     * @var array<mixed>
+     */
     #[ORM\Column(type: Types::JSON)]
     private array $data = [];
 
@@ -48,6 +51,9 @@ class FormData
     #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
     private ?string $category = null;
 
+    /**
+     * @var array<mixed>|null
+     */
     #[ORM\Column(type: Types::JSON, nullable: true)]
     private ?array $comments = null;
 
@@ -85,11 +91,17 @@ class FormData
         $this->webspaceKey = $webspaceKey;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getData(): array
     {
         return $this->data;
     }
 
+    /**
+     * @param array<mixed> $data
+     */
     public function setData(array $data): void
     {
         $this->data = $data;
@@ -135,11 +147,17 @@ class FormData
         $this->userMail = $userMail;
     }
 
+    /**
+     * @return array<mixed>|null
+     */
     public function getComments(): ?array
     {
         return $this->comments;
     }
 
+    /**
+     * @param array<mixed>|null $comments
+     */
     public function setComments(?array $comments): void
     {
         $this->comments = $comments;

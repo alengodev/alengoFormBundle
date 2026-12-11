@@ -17,6 +17,10 @@ use Alengo\Bundle\AlengoFormBundle\Entity\FormData;
 
 interface SendFormInterface
 {
+    /**
+     * @param array<mixed>|null $files paths of local files to attach
+     * @param array<mixed>|null $additionalData
+     */
     public function sendFormDataAsMail(
         FormData $formData,
         string $template,

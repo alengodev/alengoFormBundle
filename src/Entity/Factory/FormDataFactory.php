@@ -17,6 +17,9 @@ use Alengo\Bundle\AlengoFormBundle\Entity\FormData;
 
 class FormDataFactory
 {
+    /**
+     * @param array<mixed> $data
+     */
     public function generateFormDataByData(
         array $data,
         string $webspaceKey,
@@ -35,14 +38,18 @@ class FormDataFactory
         $formData->setWebspaceKey($webspaceKey);
         $formData->setCategory($category);
 
+        // Submitted data: only a string is taken as the mail of the user ("email[]=…" must not end in a TypeError).
         $email = $this->getProperty($data, 'email');
-        if (null !== $email) {
+        if (\is_string($email)) {
             $formData->setUserMail($email);
         }
 
         return $formData;
     }
 
+    /**
+     * @param array<mixed> $data
+     */
     public function updateFormDataByData(FormData $formData, array $data): FormData
     {
         $formData->setChanged(new \DateTime());
@@ -59,6 +66,9 @@ class FormDataFactory
         return $formData;
     }
 
+    /**
+     * @param array<mixed> $data
+     */
     protected function getProperty(array $data, string $key, mixed $default = null): mixed
     {
         return $data[$key] ?? $default;

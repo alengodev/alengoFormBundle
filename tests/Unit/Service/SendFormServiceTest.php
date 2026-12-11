@@ -79,6 +79,43 @@ final class SendFormServiceTest extends TestCase
         yield 'directory' => [\sys_get_temp_dir()];
     }
 
+    public function testTheSubmittedMailIsTheReplyAddress(): void
+    {
+        $sent = $this->send(['email' => 'applicant@example.com']);
+
+        self::assertSame('applicant@example.com', $sent->getReplyTo()[0]->getAddress());
+    }
+
+    /**
+     * The submitted data is whatever the visitor sent: "email[]=…" must not end in a TypeError, the mail goes out with
+     * the sender as reply address.
+     */
+    public function testASubmittedMailThatIsNoStringFallsBackToTheSender(): void
+    {
+        $sent = $this->send(['email' => ['applicant@example.com']]);
+
+        self::assertSame('noreply@example.com', $sent->getReplyTo()[0]->getAddress());
+    }
+
+    /**
+     * @param array<mixed> $data
+     */
+    private function send(array $data): TemplatedEmail
+    {
+        $sent = null;
+        $mailer = $this->createMock(MailerInterface::class);
+        $mailer->expects(self::once())->method('send')->willReturnCallback(static function (RawMessage $message) use (&$sent): void {
+            $sent = $message;
+        });
+        $formData = new FormData();
+        $formData->setData($data);
+
+        self::assertTrue($this->service($mailer)->sendFormDataAsMail($formData, 'mail.html.twig', 'Subject', 'hr@example.com'));
+        self::assertInstanceOf(TemplatedEmail::class, $sent);
+
+        return $sent;
+    }
+
     private function service(MailerInterface $mailer): SendFormService
     {
         return new SendFormService($mailer, 'Website', 'noreply@example.com');

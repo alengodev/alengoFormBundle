@@ -53,7 +53,8 @@ class FormDataController extends AbstractRestController implements SecuredContro
 
     public function cgetAction(): Response
     {
-        $fieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors('form_datas');
+        $fieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors('form_datas')
+            ?? throw new \LogicException('The list "form_datas" (config/lists/form_datas.xml) is not loaded.');
         $listBuilder = $this->listBuilderFactory->create(FormData::class);
         $this->restHelper->initializeListBuilder($listBuilder, $fieldDescriptors);
 
@@ -62,7 +63,7 @@ class FormDataController extends AbstractRestController implements SecuredContro
         $listData = $listBuilder->execute();
 
         foreach ($listData as &$row) {
-            if (\array_key_exists('data', $row)) {
+            if (\is_array($row) && \array_key_exists('data', $row)) {
                 $row['data'] = $this->formatDataColumn($row['data']);
             }
         }
@@ -151,7 +152,7 @@ class FormDataController extends AbstractRestController implements SecuredContro
         }
 
         if (!\is_array($data)) {
-            return (string) $data;
+            return \is_scalar($data) ? (string) $data : null;
         }
 
         $parts = [];
@@ -159,7 +160,7 @@ class FormDataController extends AbstractRestController implements SecuredContro
             if (\is_array($value)) {
                 $value = \json_encode($value);
             }
-            $parts[] = $key . ': ' . $value;
+            $parts[] = $key . ': ' . (\is_scalar($value) ? (string) $value : '');
         }
 
         return \implode(' | ', $parts);

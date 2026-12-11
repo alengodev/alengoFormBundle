@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
-use Rector\Symfony\CodeQuality\Rector\ClassMethod\ActionSuffixRemoverRector;
 use Rector\Symfony\Set\SymfonySetList;
 
 return RectorConfig::configure()
@@ -21,8 +20,7 @@ return RectorConfig::configure()
     ->withPreparedSets(codeQuality: true, doctrineCodeQuality: true)
     ->withPhpSets()
 
-    // symfony rules
-    ->withSymfonyContainerPhp(__DIR__ . '/var/cache/website/dev/App_KernelDevDebugContainer.xml')
+    // symfony rules (no container: the bundle has no test kernel)
     ->withSets([
         SymfonySetList::SYMFONY_CODE_QUALITY,
         SymfonySetList::SYMFONY_CONSTRUCTOR_INJECTION,
@@ -34,8 +32,4 @@ return RectorConfig::configure()
         // sulu rules
         // activate for updates when doing updates:
         // SuluLevelSetList::UP_TO_SULU_25,
-    ])
-
-    ->withSkip([
-        ActionSuffixRemoverRector::class,
     ]);

@@ -43,16 +43,20 @@
             <entity-name>Alengo\Bundle\AlengoFormBundle\Entity\FormData</entity-name>
         </property>
 
-        <property name="created" type="datetime" visibility="yes" searchability="yes" translation="sulu_admin.created">
+        <property name="created" visibility="yes" searchability="yes" translation="sulu_admin.created">
             <field-name>created</field-name>
             <entity-name>Alengo\Bundle\AlengoFormBundle\Entity\FormData</entity-name>
+
+            <transformer type="datetime"/>
 
             <filter type="datetime" />
         </property>
 
-        <property name="changed" type="datetime" visibility="yes" searchability="yes" translation="sulu_admin.changed">
+        <property name="changed" visibility="yes" searchability="yes" translation="sulu_admin.changed">
             <field-name>changed</field-name>
             <entity-name>Alengo\Bundle\AlengoFormBundle\Entity\FormData</entity-name>
+
+            <transformer type="datetime"/>
 
             <filter type="datetime" />
         </property>

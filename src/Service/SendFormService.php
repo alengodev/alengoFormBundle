@@ -28,6 +28,10 @@ class SendFormService implements SendFormInterface
     ) {
     }
 
+    /**
+     * @param array<mixed>|null $files paths of local files to attach
+     * @param array<mixed>|null $additionalData
+     */
     public function sendFormDataAsMail(
         FormData $formData,
         string $template,
@@ -37,10 +41,13 @@ class SendFormService implements SendFormInterface
         ?array $files = null,
         ?array $additionalData = null,
     ): bool|string {
+        // Submitted data: only a string is used as the reply address, anything else falls back to the sender.
+        $userMail = $formData->getData()['email'] ?? null;
+
         $message = (new TemplatedEmail())
             ->from(new Address($this->defaultSenderMail ?? '', $this->defaultSenderName ?? ''))
             ->to(new Address($receiverMail))
-            ->replyTo($formData->getData()['email'] ?? $this->defaultSenderMail ?? '')
+            ->replyTo(\is_string($userMail) ? $userMail : $this->defaultSenderMail ?? '')
             ->subject($title)
             ->htmlTemplate($template)
             ->context([
@@ -55,7 +62,7 @@ class SendFormService implements SendFormInterface
 
         if (null !== $files) {
             foreach ($files as $attachment) {
-                $message->attachFromPath(self::localFile($attachment));
+                $message->attachFromPath($this->localFile($attachment));
             }
         }
 
@@ -72,7 +79,7 @@ class SendFormService implements SendFormInterface
      * Attachments are read on the server: only existing regular local files. A stream wrapper ("http://", "phar://",
      * "php://filter") would turn a path that reached the caller from outside into a server-side request or file read.
      */
-    private static function localFile(mixed $path): string
+    private function localFile(mixed $path): string
     {
         if (!\is_string($path) || \str_contains($path, '://') || !\is_file($path)) {
             throw new \InvalidArgumentException(\sprintf('Attachment "%s" is not a local file.', \is_string($path) ? $path : \get_debug_type($path)));

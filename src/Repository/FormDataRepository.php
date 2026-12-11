@@ -15,15 +15,16 @@ namespace Alengo\Bundle\AlengoFormBundle\Repository;
 
 use Alengo\Bundle\AlengoFormBundle\Entity\FormData;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\EntityNotFoundException;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
  * @extends ServiceEntityRepository<FormData>
  *
  * @method FormData|null find($id, $lockMode = null, $lockVersion = null)
- * @method FormData|null findOneBy(array $criteria, array $orderBy = null)
+ * @method FormData|null findOneBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null)
  * @method FormData[] findAll()
- * @method FormData[] findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ * @method FormData[] findBy(array<string, mixed> $criteria, array<string, string>|null $orderBy = null, $limit = null, $offset = null)
  */
 class FormDataRepository extends ServiceEntityRepository
 {
@@ -38,19 +39,19 @@ class FormDataRepository extends ServiceEntityRepository
         $this->getEntityManager()->flush();
     }
 
+    /**
+     * @throws EntityNotFoundException when there is no such submission
+     */
     public function remove(int $id): void
     {
-        $this->getEntityManager()->remove(
-            $this->getEntityManager()->getReference(
-                $this->getClassName(),
-                $id,
-            ),
-        );
+        $formData = $this->getEntityManager()->getReference($this->getClassName(), $id)
+            ?? throw EntityNotFoundException::fromClassNameAndIdentifier($this->getClassName(), ['id' => (string) $id]);
+        $this->getEntityManager()->remove($formData);
         $this->getEntityManager()->flush();
     }
 
     /**
-     * @return FormData[]
+     * @return list<FormData>
      */
     public function listFormData(
         string $datefrom = '',

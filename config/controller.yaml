@@ -12,4 +12,5 @@ services:
             $restHelper: '@sulu_core.doctrine_rest_helper'
 
     Alengo\Bundle\AlengoFormBundle\Controller\FormDataController:
+        public: true
         tags: [ 'controller.service_arguments', { name: 'sulu.context', context: 'website' } ]

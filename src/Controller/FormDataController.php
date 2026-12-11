@@ -15,11 +15,14 @@ namespace Alengo\Bundle\AlengoFormBundle\Controller;
 
 use Alengo\Bundle\AlengoFormBundle\Entity\FormData;
 use Sulu\Bundle\PreviewBundle\Preview\Preview;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
 
-class FormDataController extends AbstractController
+/**
+ * Renders a form submission on the website and in the admin preview. A plain service (no AbstractController): Twig is
+ * injected, nothing is looked up in a container.
+ */
+class FormDataController
 {
     private const DEFAULT_TEMPLATE = '@AlengoForm/FormData/default.html.twig';
 
@@ -28,6 +31,9 @@ class FormDataController extends AbstractController
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $attributes
+     */
     public function indexAction(FormData $formData, array $attributes = [], bool $preview = false, bool $partial = false): Response
     {
         $templatePath = $this->resolveTemplatePath($formData);
@@ -44,7 +50,7 @@ class FormDataController extends AbstractController
                 ['formData' => $formData],
             );
         } else {
-            $content = $this->renderView(
+            $content = $this->twig->render(
                 $templatePath,
                 ['formData' => $formData],
             );
@@ -53,14 +59,20 @@ class FormDataController extends AbstractController
         return new Response($content);
     }
 
+    /**
+     * @param array<string, mixed> $parameters
+     */
     protected function renderPreview(string $view, array $parameters = []): string
     {
         $parameters['previewParentTemplate'] = $view;
         $parameters['previewContentReplacer'] = Preview::CONTENT_REPLACER;
 
-        return $this->renderView('@SuluWebsite/Preview/preview.html.twig', $parameters);
+        return $this->twig->render('@SuluWebsite/Preview/preview.html.twig', $parameters);
     }
 
+    /**
+     * @param array<string, mixed> $attributes
+     */
     protected function renderBlockView(string $template, string $block, array $attributes = []): string
     {
         $attributes = $this->twig->mergeGlobals($attributes);

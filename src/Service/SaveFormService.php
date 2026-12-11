@@ -28,6 +28,8 @@ class SaveFormService implements SaveFormInterface
     }
 
     /**
+     * @param array<mixed> $data
+     *
      * @throws ExceptionInterface
      */
     public function saveFormDataFromRequest(array $data, string $webspace, string $location, string $category, ?string $receiverMail = null, bool $copy = false): FormData
@@ -38,6 +40,9 @@ class SaveFormService implements SaveFormInterface
         return $formData;
     }
 
+    /**
+     * @param array<mixed> $data
+     */
     public function updateFormData(FormData $formData, array $data): FormData
     {
         $formData = $this->factory->updateFormDataByData($formData, $data);

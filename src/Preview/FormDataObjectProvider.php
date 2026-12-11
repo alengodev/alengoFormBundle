@@ -53,23 +53,24 @@ class FormDataObjectProvider implements PreviewDefaultsProviderInterface
             return $defaults;
         }
 
-        if (isset($data['data'])) {
+        // The values come from the admin form: only those of the right type are taken.
+        if (\is_array($data['data'] ?? null)) {
             $formData->setData($data['data']);
         }
 
-        if (isset($data['receiverMail'])) {
+        if (\is_string($data['receiverMail'] ?? null)) {
             $formData->setReceiverMail($data['receiverMail']);
         }
 
-        if (isset($data['userMail'])) {
+        if (\is_string($data['userMail'] ?? null)) {
             $formData->setUserMail($data['userMail']);
         }
 
-        if (isset($data['category'])) {
+        if (\is_string($data['category'] ?? null)) {
             $formData->setCategory($data['category']);
         }
 
-        if (isset($data['comments'])) {
+        if (\is_array($data['comments'] ?? null)) {
             $formData->setComments($data['comments']);
         }
 

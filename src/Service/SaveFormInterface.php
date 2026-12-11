@@ -17,6 +17,9 @@ use Alengo\Bundle\AlengoFormBundle\Entity\FormData;
 
 interface SaveFormInterface
 {
+    /**
+     * @param array<mixed> $data
+     */
     public function saveFormDataFromRequest(
         array $data,
         string $webspace,
@@ -26,5 +29,8 @@ interface SaveFormInterface
         bool $copy = false,
     ): FormData;
 
+    /**
+     * @param array<mixed> $data
+     */
     public function updateFormData(FormData $formData, array $data): FormData;
 }

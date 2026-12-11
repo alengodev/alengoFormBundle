@@ -86,6 +86,9 @@ class FormData
         return $this->entity->getUserMail();
     }
 
+    /**
+     * @return list<array{type: string, data: mixed, label: array-key}>
+     */
     #[SerializedName('data')]
     #[VirtualProperty]
     #[Groups(['fullFormData'])]
@@ -109,6 +112,9 @@ class FormData
         return \array_values($data);
     }
 
+    /**
+     * @return array<mixed>
+     */
     #[SerializedName('comments')]
     #[VirtualProperty]
     #[Groups(['fullFormData'])]
@@ -141,6 +147,9 @@ class FormData
         return $this->entity->isCopy() ? 1 : 0;
     }
 
+    /**
+     * @param array<mixed> $dataElement
+     */
     private function getDataAsJsonElement(array $dataElement): string
     {
         return (new JsonEncoder())->encode($dataElement, 'json');
